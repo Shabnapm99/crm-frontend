@@ -1,0 +1,65 @@
+import React, { useState } from 'react'
+import AddCustomerModal from '../components/AddCustomerModal';
+
+function CustomersPage() {
+    const [showAddModal, setShowModal] = useState(false);
+    return (
+        <div className="min-h-screen bg-[#101622] mt-15 flex flex-col items-center relative">
+
+            <div className=" mb-8 p-10 w-full">
+                {/* <h2 class="text-2xl font-bold tracking-tight text-white">CRM Suite</h2> */}
+                <div className='flex items-center justify-between '>
+                    <div>
+                        <h1 className=" basis-3/4 text-3xl font-bold text-white">Customer Directory</h1>
+                        <p className="text-slate-400 mt-2 text-sm">
+                            Efficiently manage and track your client accounts and interactions.
+                        </p>
+                    </div>
+                    {/* Button */}
+                    <button
+                        type="button"
+                        className="basis-1/4 bg-[#135bec] text-white py-2 rounded-xl font-semibold hover:bg-[#02359b] transition duration-200"
+                        onClick={() => setShowModal(true)}
+                    >
+                        Add new customer
+                    </button>
+                </div>
+
+            </div>
+            {/* Customer data table */}
+            <div className=' rounded-2xl shadow-xl w-[90%] border border-slate-700 '>
+
+                <table className='bg-[#1c222d] text-center w-full rounded-2xl'>
+                    <thead className='text-slate-400 border-b border-slate-700'>
+                        <tr className=''>
+                            <th className='px-6 py-4 text-left'>Name</th>
+                            <th className='px-6 py-4 text-left'>email</th>
+                            <th className='px-6 py-4 text-left'>status</th>
+                            <th className='px-6 py-4 text-left'>Mobile</th>
+                            <th className='px-6 py-4 text-left'>actions</th>
+                        </tr>
+                    </thead>
+                    <tbody className='divide-y divide-slate-700'>
+                        <tr className='text-left text-sm'>
+                            <td className='text-white px-6 py-4 '>shban</td>
+                            <td className='text-[#135bec] px-6 py-4 '>shban@gmail.com</td>
+                            <td className=' px-6 py-4 '>ACTIVE</td>
+                            <td className='text-slate-400 px-6 py-4 '>907212</td>
+                            <td className=' px-6 py-4 '>edit delete</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+
+            </div>
+
+            {showAddModal && <AddCustomerModal onClose={()=>setShowModal(false)}/>}
+        </div>
+
+
+    )
+}
+
+export default CustomersPage
