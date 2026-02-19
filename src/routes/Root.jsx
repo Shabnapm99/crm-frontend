@@ -4,7 +4,7 @@ import Navbar from "../components/Navbar"
 
 function Root() {
   return (
-    <div className="pt-16 min-h-screen">
+    <div className="pt-15 min-h-screen">
     <Navbar/>
     <Outlet/>
     </div>

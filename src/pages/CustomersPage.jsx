@@ -1,8 +1,32 @@
 import React, { useState } from 'react'
 import AddCustomerModal from '../components/AddCustomerModal';
+import { useEffect } from 'react';
+import axios from 'axios';
 
 function CustomersPage() {
     const [showAddModal, setShowModal] = useState(false);
+    let [customers, setCustomers] = useState([]);
+    useEffect(() => {
+        let getCustomers = async () => {
+            try {
+                const token = localStorage.getItem("securedToken");
+                let response = await axios.get('http://localhost:4000/api/customers', {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });//since customers is a protected route that can only accessible for logged in user we have to pass the token which we stored in local storage wheile logging in  while sending the request
+                if (response.status === 200) {
+                    setCustomers(response.data.customers)
+                }
+
+            } catch (error) {
+                console.log(error.message)
+            }
+        }
+        getCustomers();
+        console.log(customers)
+
+    }, [])
     return (
         <div className="min-h-screen bg-[#101622] flex flex-col relative">
 
@@ -40,13 +64,21 @@ function CustomersPage() {
                         </tr>
                     </thead>
                     <tbody className='divide-y divide-slate-700'>
-                        <tr className='text-left text-sm'>
-                            <td className='text-white px-6 py-4 '>shban</td>
-                            <td className='text-[#135bec] px-6 py-4 '>shban@gmail.com</td>
-                            <td className=' px-6 py-4 '>ACTIVE</td>
-                            <td className='text-slate-400 px-6 py-4 '>907212</td>
-                            <td className=' px-6 py-4 '>edit delete</td>
-                        </tr>
+                        {
+                            customers.map((customer) => {
+                                return (
+                                    <tr className='text-left text-sm' key={customers?.id}>
+                                        <td className='text-white px-6 py-4 '>{customer?.name}</td>
+                                        <td className='text-[#135bec] px-6 py-4 '>{customer?.contact_info.email}</td>
+                                        <td className=' px-6 py-4 '>{customer?.status}</td>
+                                        <td className='text-slate-400 px-6 py-4 '>{customer?.contact_info.mobile}</td>
+                                        <td className=' px-6 py-4 '>edit delete</td>
+                                    </tr>
+                                )
+
+                            })
+                        }
+
 
                     </tbody>
 
@@ -55,7 +87,7 @@ function CustomersPage() {
 
             </div>
 
-            {showAddModal && <AddCustomerModal onClose={()=>setShowModal(false)}/>}
+            {showAddModal && <AddCustomerModal onClose={() => setShowModal(false)} />}
         </div>
 
 

@@ -1,3 +1,4 @@
+import axios from 'axios';
 import React, { useState } from 'react'
 import { ImCross } from "react-icons/im";
 
@@ -8,11 +9,21 @@ function AddCustomerModal({ onClose }) {
     const [name, setName] = useState('');
     const [mobile, setMobile] = useState();
 
+   async function handleSubmit(){
+    try {
+        let response = await axios.post('http://localhost:4000/api/customers',{name,email,status,mobile})
+        
+    } catch (error) {
+        
+    }
+        
+    }
+
     return (
         <div className='h-full w-full fixed bg-[#101622]/80 flex justify-center z-100 inset-y-0.5 '>
             <div className="bg-[#1c222d]  shadow-2xl rounded-2xl w-full max-w-md p-8">
                 <div className='bg-[#111622] text-white  p-2 mb-2 w-fit rounded hover:text-[#135bec]'>
-                    <ImCross onClick={onClose}/>
+                    <ImCross onClick={onClose} />
 
                 </div>
                 <div className="text-center mb-8">
@@ -22,7 +33,7 @@ function AddCustomerModal({ onClose }) {
                         Start managing your customers more efficiently today
                     </p>
                 </div>
-                <form className="space-y-5">
+                <form className="space-y-5" onClick={handleSubmit}>
                     {/*Name*/}
                     <div>
                         <label className="block text-sm font-medium text-slate-400 mb-1">
@@ -84,7 +95,7 @@ function AddCustomerModal({ onClose }) {
 
                     {/* Button */}
                     <button
-                        type="button"
+                        type="submit"
                         className="w-full bg-[#135bec] text-white py-2 rounded-xl font-semibold hover:bg-[#0456fb] transition duration-200 mt-5"
 
                     >
