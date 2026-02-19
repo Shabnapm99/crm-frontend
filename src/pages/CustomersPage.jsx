@@ -4,21 +4,21 @@ import AddCustomerModal from '../components/AddCustomerModal';
 function CustomersPage() {
     const [showAddModal, setShowModal] = useState(false);
     return (
-        <div className="min-h-screen bg-[#101622] mt-15 flex flex-col items-center relative">
+        <div className="min-h-screen bg-[#101622] flex flex-col relative">
 
             <div className=" mb-8 p-10 w-full">
                 {/* <h2 class="text-2xl font-bold tracking-tight text-white">CRM Suite</h2> */}
-                <div className='flex items-center justify-between '>
+                <div className='flex flex-col md:flex-row items-center justify-between gap-3'>
                     <div>
                         <h1 className=" basis-3/4 text-3xl font-bold text-white">Customer Directory</h1>
-                        <p className="text-slate-400 mt-2 text-sm">
+                        <p className="text-slate-400 mt-2 text-sm md:text-base">
                             Efficiently manage and track your client accounts and interactions.
                         </p>
                     </div>
                     {/* Button */}
                     <button
                         type="button"
-                        className="basis-1/4 bg-[#135bec] text-white py-2 rounded-xl font-semibold hover:bg-[#02359b] transition duration-200"
+                        className="basis-1/4 bg-[#135bec] text-white py-2 px-3 rounded-xl font-semibold hover:bg-[#02359b] transition duration-200"
                         onClick={() => setShowModal(true)}
                     >
                         Add new customer
@@ -27,9 +27,9 @@ function CustomersPage() {
 
             </div>
             {/* Customer data table */}
-            <div className=' rounded-2xl shadow-xl w-[90%] border border-slate-700 '>
+            <div className=' rounded-2xl shadow-xl w-[90%] border border-slate-700 overflow-x-auto mx-auto'>
 
-                <table className='bg-[#1c222d] text-center w-full rounded-2xl'>
+                <table className='bg-[#1c222d] w-full rounded-2xl'>
                     <thead className='text-slate-400 border-b border-slate-700'>
                         <tr className=''>
                             <th className='px-6 py-4 text-left'>Name</th>

@@ -1,13 +1,16 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios'
+import {setIsLoggedin,setAuthUser} from '../features/userSlice.js'
+import { useDispatch } from 'react-redux';
 
 function LoginPage() {
 
     const [password, setPassword] = useState('');
     const [email, setEmail] = useState('');
     const [showError, setShowError] = useState(false);
-    let navigate = useNavigate();
+    const navigate = useNavigate();
+    const dispatch = useDispatch()
 
     async function handleLogin() {
         try {
@@ -16,6 +19,8 @@ function LoginPage() {
                 console.log("Logged in successfully!! token: ", response.data.token)
                 // console.log(response.data)
                 localStorage.setItem("securedToken", response.data.token);
+                dispatch(setIsLoggedin(true));
+                dispatch(setAuthUser(response.data.user))
                 navigate('/customers')
             }
 
