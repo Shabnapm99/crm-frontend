@@ -1,15 +1,68 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 function SignUpPage() {
 
     const [password, setPassword] = useState('');
     const [email, setEmail] = useState('');
     const [name, setName] = useState('');
-    const [company, setCompany] = useState('');
+    const [role, setRole] = useState('');
+    const [username, setUsername] = useState('');
 
     const [showError, setShowError] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
     let navigate = useNavigate();
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        let emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!name.trim()) {
+            setShowError(true);
+            setErrorMessage('Please provide a valid name');
+            return;
+        } else
+            if (!role.trim() || role.toUpperCase() !== "ADMIN" && role.toUpperCase() !== "AGENT") {
+                setShowError(true);
+                setErrorMessage('Please provide admin or agent');
+                return;
+            } else
+                if (!email.trim()) {
+                    setShowError(true);
+                    setErrorMessage('Please provide a valid email');
+                    return;
+                } else
+                    if (emailRegex.test(email) === false) {
+                        setShowError(true);
+                        setErrorMessage("Please provide proper email");
+                        return
+                    }
+                    else {
+                        try {
+                            let response = await axios.post('http://localhost:4000/api/register', { name, email, password, role:role.toUpperCase(),username});
+
+                            if (response.status === 201) {
+                                console.log("user created successfully")
+                                navigate('/login')
+                            } else {
+                                setShowError(true);
+                                setErrorMessage(response.data.message);
+                            }
+
+
+                        } catch (error) {
+
+                            console.log("Error happened while posting the data", error.message)
+                        }
+
+                    }
+        setShowError(false);
+        setName('');
+        setEmail('');
+        setRole('');
+        setUsername('');
+        setPassword('');
+    }
 
     return (
         <div className="flex flex-col lg:flex-row lg:gap-5 items-center justify-center min-h-screen bg-[#101622] px-4">
@@ -27,7 +80,7 @@ function SignUpPage() {
 
 
                 {/* Form */}
-                <form className="space-y-5">
+                <form className="space-y-5" onSubmit={handleSubmit}>
                     {/*Name*/}
                     <div>
                         <label className="block text-sm font-medium text-slate-400 mb-1">
@@ -42,20 +95,36 @@ function SignUpPage() {
                         />
                     </div>
 
-                    {/* Company name */}
+                    {/* Role */}
 
                     <div>
                         <label className="block text-sm font-medium text-slate-400 mb-1">
-                            Company Name
+                            Role
                         </label>
                         <input
                             type="text"
-                            placeholder="Acme corp"
-                            value={company}
+                            placeholder="ADMIN,AGENT"
+                            value={role}
                             className="w-full bg-[#111622] text-white px-4 py-2 border border-slate-500 rounded-xl  focus:ring-2 focus:ring-[#135bec]/50 focus:border-[#135bec] focus:outline-none transition"
-                            onChange={(e) => setCompany(e.target.value)}
+                            onChange={(e) => setRole(e.target.value)}
                         />
                     </div>
+
+                    {/* Username */}
+
+                    <div>
+                        <label className="block text-sm font-medium text-slate-400 mb-1">
+                            Username
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="Username"
+                            value={username}
+                            className="w-full bg-[#111622] text-white px-4 py-2 border border-slate-500 rounded-xl  focus:ring-2 focus:ring-[#135bec]/50 focus:border-[#135bec] focus:outline-none transition"
+                            onChange={(e) => setUsername(e.target.value)}
+                        />
+                    </div>
+
 
                     {/* Email */}
                     <div>
@@ -86,14 +155,14 @@ function SignUpPage() {
 
                         {/* error paragraph */}
                         {showError && <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
-                            Invalid email format
+                            {errorMessage}
                         </p>}
                     </div>
 
 
                     {/* Button */}
                     <button
-                        type="button"
+                        type="submit"
                         className="w-full bg-[#135bec] text-white py-2 rounded-xl font-semibold hover:bg-[#0456fb] transition duration-200"
 
                     >

@@ -15,14 +15,14 @@ function LoginPage() {
             if (response.status === 200) {
                 console.log("Logged in successfully!! token: ", response.data.token)
                 // console.log(response.data)
-                localStorage.setItem("securedToken", response.data.token)
+                localStorage.setItem("securedToken", response.data.token);
+                navigate('/customers')
             }
 
         } catch (error) {
             console.log(error.message)
         }
-        navigate('/customers')
-
+        
     }
 
     return (
