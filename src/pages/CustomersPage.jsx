@@ -2,10 +2,17 @@ import React, { useState } from 'react'
 import AddCustomerModal from '../components/AddCustomerModal';
 import { useEffect } from 'react';
 import axios from 'axios';
+import { FaEdit } from "react-icons/fa";
+import { MdDelete } from "react-icons/md";
+
 
 function CustomersPage() {
     const [showAddModal, setShowModal] = useState(false);
     let [customers, setCustomers] = useState([]);
+    const [isUpdating, setIsUpdating] = useState(false);
+    const [selectedCustomer, setSelectedCustomer] = useState({});
+
+    // To get all users when loading the page
     useEffect(() => {
         let getCustomers = async () => {
             try {
@@ -27,6 +34,50 @@ function CustomersPage() {
         console.log(customers)
 
     }, [])
+
+    //delete function
+    async function deleteCustomer(id,e) {
+       
+        const token = localStorage.getItem("securedToken")
+        try {
+            let response = await axios.delete(`http://localhost:4000/api/customers/${id}`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response.status === 200) {
+                console.log("user deleted successfully");
+                setCustomers((prev) => prev.filter((customer) => customer._id !== id))//to immediately reflect the delete in froontend.
+            }
+
+        } catch (error) {
+            console.log(error.message)
+        }
+    }
+
+    // update function
+
+    async function editCustomer(id) {
+        let getCustomers = async () => {
+            try {
+                const token = localStorage.getItem("securedToken");
+                let response = await axios.get(`http://localhost:4000/api/customers/${id}`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+                if (response.status === 200) {
+                    setSelectedCustomer(response.data.customer)
+                }
+
+            } catch (error) {
+                console.log(error.message)
+            }
+        }
+        getCustomers();
+        setIsUpdating(true);
+        setShowModal(true);
+    }
     return (
         <div className="min-h-screen bg-[#101622] flex flex-col relative">
 
@@ -55,7 +106,7 @@ function CustomersPage() {
 
                 <table className='bg-[#1c222d] w-full rounded-2xl'>
                     <thead className='text-slate-400 border-b border-slate-700'>
-                        <tr className=''>
+                        <tr className='text-base md:text-lg'>
                             <th className='px-6 py-4 text-left'>Name</th>
                             <th className='px-6 py-4 text-left'>email</th>
                             <th className='px-6 py-4 text-left'>status</th>
@@ -67,27 +118,30 @@ function CustomersPage() {
                         {
                             customers.map((customer) => {
                                 return (
-                                    <tr className='text-left text-sm' key={customers?.id}>
+                                    <tr className='text-left text-sm md:text-base' key={customer?._id}>
                                         <td className='text-white px-6 py-4 '>{customer?.name}</td>
                                         <td className='text-[#135bec] px-6 py-4 '>{customer?.contact_info.email}</td>
-                                        <td className=' px-6 py-4 '>{customer?.status}</td>
+                                        <td className=' px-6 py-4 text-xs md:text-sm font-medium  '>
+                                            <div className='border-2 border-green-700/80 bg-green-700/10 text-green-700 px-2 py-0.5 rounded-2xl text-center'>{customer?.status}</div>
+                                        </td>
                                         <td className='text-slate-400 px-6 py-4 '>{customer?.contact_info.mobile}</td>
-                                        <td className=' px-6 py-4 '>edit delete</td>
+                                        <td className=' px-6 py-4 flex gap-6 text-base md:text-lg'>
+                                            <FaEdit className='text-slate-400 cursor-pointer'
+                                                onClick={() => editCustomer(customer._id)} />
+
+                                            <MdDelete className='text-red-400 cursor-pointer'
+                                                onClick={() => deleteCustomer(customer._id)} />
+                                        </td>
                                     </tr>
                                 )
 
                             })
                         }
-
-
                     </tbody>
-
                 </table>
-
-
             </div>
 
-            {showAddModal && <AddCustomerModal onClose={() => setShowModal(false)} />}
+            {showAddModal && <AddCustomerModal onClose={() => setShowModal(false)} isUpdating={isUpdating} selectedCustomer={selectedCustomer} setCustomers={setCustomers}/>}
         </div>
 
 
